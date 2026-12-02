@@ -3,7 +3,9 @@ function Remove-GpoSpecialDelegations
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High', DefaultParameterSetName = 'All')]
     param (
         [Parameter(Mandatory = $false)]
-        [string]$GroupsToIgnore,
+        [array]$GroupsToIgnore,
+        [Parameter(Mandatory = $false)]
+        [array]$PoliciesToIgnore,
         [Parameter(Mandatory = $false, ParameterSetName = "ByName")]
         [string]$Name,
         [Parameter(Mandatory = $false, ParameterSetName = "ById")]
@@ -57,10 +59,15 @@ function Remove-GpoSpecialDelegations
     
     foreach ($specialDelegation in $SpecialDelegations)
     {
+        if (($specialDelegation.PolicyName -in $PoliciesToIgnore) -or ($specialDelegation.PolicyId -in $PoliciesToIgnore))
+        {
+            Write-Verbose "Policy $($specialDelegation.PolicyName) is in the skip list."
+            continue
+        }
         if ($PSCmdlet.ShouldProcess("$($specialDelegation.PolicyName)", "Remove Delegation from $($specialDelegation.Group)"))
         {
             $targetType = Get-GpoTrusteeType -Sid $specialDelegation.SID
-            Set-GPPermission -PermissionLevel None -Guid $specialDelegation.PolicyId -TargetName "$($NetbiosDomainName)\$($specialDelegation.Group)" -TargetType $targetType
+            Set-GPPermission -PermissionLevel None -Guid $specialDelegation.PolicyId -TargetName "$($NetbiosDomainName)\$($specialDelegation.Group)" -TargetType $targetType | Out-Null
         }
     }
 }

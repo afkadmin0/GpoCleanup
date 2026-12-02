@@ -3,7 +3,7 @@ function Get-GpoWithSpecialDelegations
     [CmdletBinding(DefaultParameterSetName = 'All')]
     param(
         [Parameter(Mandatory = $false)]
-        [string]$GroupsToIgnore,
+        [array]$GroupsToIgnore,
         [Parameter(Mandatory = $false, ParameterSetName = "ByName")]
         [string]$Name,
         [Parameter(Mandatory = $false, ParameterSetName = "ById")]
