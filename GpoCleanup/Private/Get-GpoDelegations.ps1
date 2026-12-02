@@ -1,6 +1,6 @@
 function Get-GpoDelegations
 {
-    [CmdletBinding(DefaultParameterSetName = 'ByName')]
+    [CmdletBinding(DefaultParameterSetName = 'All')]
     [OutputType([pscustomobject])]
     param(
         [Parameter(Mandatory, Position = 0, ParameterSetName = 'ByName', ValueFromPipeline)]
