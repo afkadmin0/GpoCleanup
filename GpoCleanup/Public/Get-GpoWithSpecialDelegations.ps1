@@ -3,7 +3,7 @@ function Get-GpoWithSpecialDelegations
     [CmdletBinding(DefaultParameterSetName = 'All')]
     param(
         [Parameter(Mandatory = $false)]
-        [string]$GroupsToIgnore,
+        [array]$GroupsToIgnore,
         [Parameter(Mandatory = $false, ParameterSetName = "ByName")]
         [string]$Name,
         [Parameter(Mandatory = $false, ParameterSetName = "ById")]
@@ -53,20 +53,17 @@ function Get-GpoWithSpecialDelegations
         }
     } 
 
-    $DistinctPolicies = $GpoPermissions | Select-Object -Unique PolicyName
     $DefaultDelegations = @("Authenticated Users", "Domain Admins", "Enterprise Admins", "ENTERPRISE DOMAIN CONTROLLERS", "SYSTEM" )
-    $DefaultDelegations += $GroupsToIgnore
-    foreach ($DistinctPolicy in $DistinctPolicies)
+    foreach ($GpoPermission in $GpoPermissions)
     {
-        $SpecialPermissions = $GpoPermissions | Where-Object { $_.PolicyName -eq $DistinctPolicy.PolicyName } | Where-Object { $_.Trustee -notin $DefaultDelegations } | Where-Object { $_.Permission -notin @("GpoApply", "GpoCustom") }
-        if ($SpecialPermissions)
+        if ($GpoPermission.Trustee -notin ($DefaultDelegations + $GroupsToIgnore) -and $GpoPermission.Permission -notin @("GpoApply", "GpoCustom"))
         {
             [PSCustomObject]@{
-                Group      = $SpecialPermissions.Trustee
-                SID        = $SpecialPermissions.Sid
-                PolicyName = $SpecialPermissions.PolicyName
-                PolicyId   = $SpecialPermissions.PolicyId
-                Permission = $SpecialPermissions.Permission
+                Group      = $GpoPermission.Trustee
+                SID        = $GpoPermission.Sid
+                PolicyName = $GpoPermission.PolicyName
+                PolicyId   = $GpoPermission.PolicyId
+                Permission = $GpoPermission.Permission
             }
         }
     }
