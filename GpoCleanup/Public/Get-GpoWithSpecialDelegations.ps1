@@ -58,7 +58,7 @@ function Get-GpoWithSpecialDelegations
     $DefaultDelegations += $GroupsToIgnore
     foreach ($DistinctPolicy in $DistinctPolicies)
     {
-        $SpecialPermissions = $GpoPermissions | Where-Object { $_.PolicyName -eq $DistinctPolicy.PolicyName } | Where-Object { $_.Trustee -notin $DefaultDelegations } | Where-Object { $_.Permission -ne "GpoApply" }
+        $SpecialPermissions = $GpoPermissions | Where-Object { $_.PolicyName -eq $DistinctPolicy.PolicyName } | Where-Object { $_.Trustee -notin $DefaultDelegations } | Where-Object { $_.Permission -notin @("GpoApply", "GpoCustom") }
         if ($SpecialPermissions)
         {
             [PSCustomObject]@{

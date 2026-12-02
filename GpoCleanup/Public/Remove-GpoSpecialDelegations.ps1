@@ -59,7 +59,8 @@ function Remove-GpoSpecialDelegations
     {
         if ($PSCmdlet.ShouldProcess("$($specialDelegation.PolicyName)", "Remove Delegation from $($specialDelegation.Group)"))
         {
-            Set-GPPermission -PermissionLevel None -Guid $specialDelegation.PolicyId -TargetName "$($NetbiosDomainName)\$($specialDelegation.Group)"
+            $targetType = Get-GpoTrusteeType -Sid $specialDelegation.SID
+            Set-GPPermission -PermissionLevel None -Guid $specialDelegation.PolicyId -TargetName "$($NetbiosDomainName)\$($specialDelegation.Group)" -TargetType $targetType
         }
     }
 }
